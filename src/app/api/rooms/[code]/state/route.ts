@@ -1,0 +1,18 @@
+import { NextRequest, NextResponse } from "next/server";
+import { GameService } from "@/lib/server/game-service";
+import { getPlayerToken, handleApiError } from "@/lib/server/http";
+
+export async function GET(
+  req: NextRequest,
+  context: { params: Promise<{ code: string }> }
+) {
+  try {
+    const { code } = await context.params;
+    const token = getPlayerToken(req);
+    const service = new GameService();
+    const state = await service.getState(code, token);
+    return NextResponse.json(state, { status: 200 });
+  } catch (err) {
+    return handleApiError(err);
+  }
+}
