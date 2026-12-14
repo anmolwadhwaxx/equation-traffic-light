@@ -114,3 +114,9 @@ create policy "Public read game_history" on public.game_history for select using
 alter publication supabase_realtime add table public.rooms;
 alter publication supabase_realtime add table public.players;
 alter publication supabase_realtime add table public.guesses;
+
+-- Explicit role grants for Supabase API access
+grant usage on schema public to anon, authenticated, service_role;
+grant all privileges on all tables in schema public to service_role;
+grant all privileges on all sequences in schema public to service_role;
+grant select on public.rooms, public.players, public.guesses, public.game_history to anon, authenticated;
