@@ -2,8 +2,12 @@
 
 import { Check, Home, RotateCcw, Share2, Trophy, XCircle } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { EquationGridRow } from "@/components/EquationGrid";
+import {
+  LocalMatchOutcome,
+  saveLocalMatchHistoryEntry,
+} from "@/lib/client/history";
 import { FeedbackColor } from "@/lib/game/constants";
 import { ClientGameState } from "@/lib/game/types";
 
@@ -61,6 +65,43 @@ export function MatchResultStage({
           )
         )
       : 0;
+
+  useEffect(() => {
+    if (room.status !== "finished" || !room.match_ended_at) return;
+    const outcome: LocalMatchOutcome = isSimultaneousWin
+      ? "TIE"
+      : isWinner
+      ? "WIN"
+      : isDraw
+      ? "DRAW"
+      : "LOSS";
+
+    saveLocalMatchHistoryEntry({
+      id: `${room.room_code}_${room.match_ended_at}`,
+      roomCode: room.room_code,
+      myName: me.display_name,
+      opponentName: opponent?.display_name ?? "Opponent",
+      outcome,
+      rounds: room.current_round,
+      durationSeconds,
+      mySecret: mySecretEquation,
+      opponentSecret: opponentSecretEquation,
+      finishedAt: room.match_ended_at,
+    });
+  }, [
+    durationSeconds,
+    isDraw,
+    isSimultaneousWin,
+    isWinner,
+    me.display_name,
+    mySecretEquation,
+    opponent?.display_name,
+    opponentSecretEquation,
+    room.current_round,
+    room.match_ended_at,
+    room.room_code,
+    room.status,
+  ]);
 
   async function handleShare() {
     const rows = myGuesses

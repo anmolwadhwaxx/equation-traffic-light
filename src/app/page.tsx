@@ -3,7 +3,13 @@
 import { ArrowRight, BookOpen, Cpu, ShieldCheck, Users } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { FormEvent, useEffect, useState } from "react";
+import { RecentMatchesCard } from "@/components/RecentMatchesCard";
 import { RulesModal } from "@/components/RulesModal";
+import {
+  clearLocalMatchHistory,
+  getLocalMatchHistory,
+  LocalMatchHistoryEntry,
+} from "@/lib/client/history";
 import {
   apiCreateRoom,
   apiJoinRoom,
@@ -21,10 +27,12 @@ export default function LandingPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [rulesOpen, setRulesOpen] = useState(false);
+  const [history, setHistory] = useState<LocalMatchHistoryEntry[]>([]);
 
   useEffect(() => {
     const saved = getSavedDisplayName();
     if (saved) setDisplayName(saved);
+    setHistory(getLocalMatchHistory());
   }, []);
 
   async function handleSubmit(e: FormEvent) {
@@ -237,6 +245,15 @@ export default function LandingPage() {
             </div>
           </div>
         </section>
+
+        {/* Browser-Saved Chess-Style Match History */}
+        <RecentMatchesCard
+          entries={history}
+          onClear={() => {
+            clearLocalMatchHistory();
+            setHistory([]);
+          }}
+        />
 
         {/* Minimal Footer */}
         <footer className="flex items-center justify-center gap-2 text-[11px] text-zinc-500">
